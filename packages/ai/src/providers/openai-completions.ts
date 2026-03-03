@@ -428,7 +428,13 @@ function buildParams(model: Model<"openai-completions">, context: Context, optio
 		(params as any).enable_thinking = !!options?.reasoningEffort;
 	} else if (options?.reasoningEffort && model.reasoning && compat.supportsReasoningEffort) {
 		// OpenAI-style reasoning_effort
-		params.reasoning_effort = options.reasoningEffort;
+		if (model.baseUrl.includes("groq.com")) {
+			// Groq only accepts "none" or "default" — since we're in this
+			// block reasoning is enabled, so always send "default"
+			(params as any).reasoning_effort = "default";
+		} else {
+			params.reasoning_effort = options.reasoningEffort;
+		}
 	}
 
 	// OpenRouter provider routing preferences
